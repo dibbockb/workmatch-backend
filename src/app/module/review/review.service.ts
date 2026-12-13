@@ -52,7 +52,10 @@ const createReview = async (
 	});
 
 	if (existing) {
-		throw new AppError(httpStatus.CONFLICT, "You already reviewed this contract");
+		throw new AppError(
+			httpStatus.CONFLICT,
+			"You already reviewed this contract",
+		);
 	}
 
 	return await prisma.$transaction(async (tx) => {

@@ -7,11 +7,11 @@ import {
 	ProposalStatus,
 	UserRoles,
 } from "../../../generated/prisma/enums";
+import envConfig from "../../envConfig";
 import { prisma } from "../../lib/prisma";
+import { stripe } from "../../lib/stripe";
 import { AppError } from "../../utils/AppError";
 import { logAction } from "../../utils/auditlog";
-import envConfig from "../../envConfig";
-import { stripe } from "../../lib/stripe";
 
 const createContract = async (
 	jobId: string,
@@ -19,7 +19,10 @@ const createContract = async (
 	clientId: string,
 ) => {
 	return await prisma.$transaction(async (tx) => {
-		const proposal = await prisma.proposal.findUnique({ where: { id: proposalId }, include: { job: true } });
+		const proposal = await prisma.proposal.findUnique({
+			where: { id: proposalId },
+			include: { job: true },
+		});
 
 		if (!proposal) {
 			throw new AppError(httpStatus.NOT_FOUND, `Proposal Not Found`);
@@ -48,14 +51,16 @@ const createContract = async (
 
 		const session = await stripe.checkout.sessions.create({
 			payment_method_types: ["card"],
-			line_items: [{
-				price_data: {
-					currency: "usd",
-					product_data: { name: `Contract Payment: ${proposal.job.title}` },
-					unit_amount: Math.round(Number(proposal.proposedPrice) * 100),
+			line_items: [
+				{
+					price_data: {
+						currency: "usd",
+						product_data: { name: `Contract Payment: ${proposal.job.title}` },
+						unit_amount: Math.round(Number(proposal.proposedPrice) * 100),
+					},
+					quantity: 1,
 				},
-				quantity: 1,
-			}],
+			],
 			mode: "payment",
 			success_url: `${envConfig.client_url}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 			cancel_url: `${envConfig.client_url}/payment/cancel`,
@@ -163,7 +168,7 @@ const markAsComplete = async (contractId: string, userId: string) => {
 		if (!payment) {
 			throw new AppError(
 				httpStatus.PAYMENT_REQUIRED,
-				"Payment must be completed before marking the contract as complete"
+				"Payment must be completed before marking the contract as complete",
 			);
 		}
 

@@ -92,12 +92,18 @@ const getJobsList = async (filters: IJobFilters) => {
 
 	const skip = (parsedPage - 1) * parsedLimit;
 
-	const parsedBudgetMin = budgetMin !== undefined ? Number(budgetMin) : undefined;
-	const parsedBudgetMax = budgetMax !== undefined ? Number(budgetMax) : undefined;
+	const parsedBudgetMin =
+		budgetMin !== undefined ? Number(budgetMin) : undefined;
+	const parsedBudgetMax =
+		budgetMax !== undefined ? Number(budgetMax) : undefined;
 
-	const parsedSkills = typeof skills === "string"
-		? (skills as string).split(",").map((s) => s.trim()).filter(Boolean)
-		: skills;
+	const parsedSkills =
+		typeof skills === "string"
+			? (skills as string)
+					.split(",")
+					.map((s) => s.trim())
+					.filter(Boolean)
+			: skills;
 
 	const where: Prisma.JobWhereInput = {
 		status,
