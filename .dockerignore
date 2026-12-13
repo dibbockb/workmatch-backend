@@ -1,0 +1,10 @@
+.env
+.draft
+node_modules
+draft.txt
+
+dist
+
+draft.md
+...codebase.xml
+DUMMY_DATA_FOR_TESTING.md
